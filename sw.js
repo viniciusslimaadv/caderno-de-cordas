@@ -1,9 +1,10 @@
 // Modo offline do Caderno de Cordas. Ao publicar uma versão nova, mude o número abaixo.
-const CACHE = "cordas-v1";
+const CACHE = "cordas-v4";
 const APP = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-180.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
+  // guarda cada arquivo separadamente: se um faltar no servidor, os outros continuam funcionando
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(APP.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

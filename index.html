@@ -86,7 +86,17 @@ section.view{display:none} section.view.active{display:block}
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);text-decoration:none;font-weight:700;font-size:.92rem}
 .grid{display:grid;gap:14px}
 @media(min-width:880px){.grid.two{grid-template-columns:1.35fr 1fr}.grid.half{grid-template-columns:1fr 1fr}}
-.card{background:var(--surface);border-radius:20px;padding:18px;box-shadow:0 0 0 1px var(--line)}
+.grid>*{min-width:0}
+.page-head>.badge{justify-self:start}
+.seg{justify-content:center}
+.metro .btn.big{min-width:0;padding:12px 18px}
+.metro .btn.small{padding:6px 9px}
+.metro .row{gap:8px}
+.card.dark input,.card.dark select{background:#2B241F;color:#F7EEE4;border-color:#3A302A}
+.card.dark .row label{font-weight:600}
+.vc .acts{flex-wrap:wrap;justify-content:center}
+.song-chords .vc .acts .listen{width:100%}
+.card{min-width:0;background:var(--surface);border-radius:20px;padding:18px;box-shadow:0 0 0 1px var(--line)}
 .card.dark{background:var(--dark);color:var(--dark-ink);box-shadow:none}
 .card.dark .muted{color:#B3A393}
 .card.dark h3{color:var(--accent)}
@@ -295,6 +305,37 @@ textarea{width:100%;min-height:230px;font-family:"JetBrains Mono",ui-monospace,M
 @media(max-width:760px){.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 .toast.show{opacity:1}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+/* afinador estilo cromático */
+.tn{background:#141110;color:#F7EEE4;border-radius:24px;padding:14px 14px 18px;display:grid;gap:6px;justify-items:center;text-align:center;overflow:hidden}
+.tn-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px}
+.tn .seg{background:#2B241F;flex-wrap:nowrap}
+.tn .seg button{white-space:nowrap;padding:6px 10px;font-size:.84rem}
+.tn .seg button{color:#B3A393}
+.tn .seg button[aria-pressed="true"]{background:#FF6B00;color:#fff}
+.mic{display:flex;align-items:center;gap:8px;border:0;background:#2B241F;color:#F7EEE4;border-radius:999px;padding:7px 12px 7px 10px;font-weight:800;font-size:.85rem}
+.mic.on{background:#FF6B00;color:#fff}
+.lvl{width:6px;height:22px;border-radius:3px;background:#3A302A;position:relative;overflow:hidden}
+.lvl i{position:absolute;left:0;right:0;bottom:0;height:0;background:#FF9A4D;transition:height .08s}
+.mic.on .lvl{background:rgba(255,255,255,.3)} .mic.on .lvl i{background:#fff}
+.tn-note{font-family:"Anton",Impact,sans-serif;font-size:clamp(5rem,26vw,8rem);line-height:.95;margin-top:6px;color:#F7EEE4;transition:color .15s}
+.tn-note sub{font-size:.26em;color:#8A7A6C;font-family:"Manrope",sans-serif;font-weight:700;vertical-align:baseline;margin-left:4px}
+.tn-note.ok{color:#4CC27E}
+.tn-hz{font-weight:700;color:#B3A393;font-variant-numeric:tabular-nums;min-height:1.4em}
+.tn-gauge{width:100%;max-width:440px;height:auto;display:block}
+.tn-msg{font-weight:800;min-height:1.5em;color:#D8C9B9}
+.tn-msg.ok{color:#4CC27E}
+.chroma{display:grid;grid-template-columns:repeat(12,1fr);width:100%;max-width:460px;margin-top:4px}
+.chroma span{font-weight:700;color:#6E6259;font-size:clamp(.72rem,3.4vw,.95rem);padding:6px 0 10px;position:relative}
+.chroma span.on{color:#FF6B00}
+.chroma span.on::after{content:"";position:absolute;left:50%;bottom:0;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#FF6B00}
+.tn-head{width:100%;max-width:340px;height:auto;display:block}
+.tn-head .peg{cursor:pointer}
+.tn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.tn .btn{background:#2B241F;color:#F7EEE4}
+.tn .btn.primary{background:#FF6B00;color:#fff}
+.tn label{color:#D8C9B9;font-weight:700;display:flex;gap:6px;align-items:center}
+.tn-help{background:#2B241F;color:#D8C9B9;border-radius:14px;padding:12px 14px;font-size:.9rem;text-align:left;width:100%}
 </style>
 </head>
 <body>
@@ -330,10 +371,21 @@ textarea{width:100%;min-height:230px;font-family:"JetBrains Mono",ui-monospace,M
       <p class="tip" id="cfgStatus" style="margin:0">Sem sincronização configurada.</p>
     </div>
     <div class="card dark"><h3>Como funciona</h3><p style="margin:0">O app salva tudo no aparelho e envia para a planilha alguns segundos depois de cada mudança. Sem internet, ele guarda e envia quando a conexão voltar. Vale sempre a versão mais recente, então deixe sincronizar antes de trocar de aparelho.</p><p class="muted" style="margin-top:10px">O URL e a chave ficam só neste aparelho e não vão para o GitHub.</p></div>
+    <div class="card" style="grid-column:1/-1"><h3>Instalação no celular</h3>
+      <p class="muted" style="margin:-6px 0 10px;font-size:.9rem">Verifica se o navegador consegue instalar o app em tela cheia e mostra o que corrigir.</p>
+      <div class="row"><button class="btn primary small" id="diagBtn">Verificar instalação</button><button class="btn small" id="diagInstall" hidden>Instalar agora</button></div>
+      <ul class="checks" id="diagOut" style="margin-top:10px"></ul>
+    </div>
+
   </div>
 </section>
 <!-- HOJE -->
 <section class="view" id="v-hoje">
+  <div class="callout" id="installBox" hidden style="margin-bottom:14px">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>
+    <div class="txt"><b>Instale o app</b><div style="font-size:.9rem;color:#D8C9B9" id="installTxt">Abre em tela cheia, sem a barra do navegador.</div></div>
+    <button class="pill" id="installBtn">Instalar</button>
+  </div>
   <div class="hero">
     <div>
       <div class="muted" id="todayDate" style="color:#B3A393;font-weight:700"></div>
@@ -544,23 +596,37 @@ textarea{width:100%;min-height:230px;font-family:"JetBrains Mono",ui-monospace,M
   <a class="back" href="#praticar">‹ Praticar</a>
   <div class="page-head" style="margin-top:8px"><h2 class="display">Afinador</h2></div>
   <div class="grid two">
-    <div class="card tuner">
-      <div class="seg" id="tTuning"></div>
-      <div class="note" id="tNote">–</div>
-      <svg class="gauge" viewBox="0 0 400 220" aria-hidden="true">
-        <path d="M40 200 A160 160 0 0 1 360 200" fill="none" stroke="var(--soft)" stroke-width="22" stroke-linecap="round"/>
-        <path d="M184 41.6 A160 160 0 0 1 216 41.6" fill="none" stroke="var(--ok)" stroke-width="22"/>
-        <g id="ticks"></g>
-        <g id="needle" style="transition:transform .12s;transform-origin:200px 200px"><line x1="200" y1="200" x2="200" y2="58" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/><circle cx="200" cy="200" r="11" fill="var(--ink)"/></g>
+    <div class="tn" id="tn">
+      <div class="tn-top">
+        <button class="mic" id="tMic" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="tMicTxt">Ligar</span><span class="lvl"><i id="tLvl"></i></span></button>
+        <div class="seg" id="tMode"><button data-m="crom" aria-pressed="true">Cromático</button><button data-m="corda" aria-pressed="false">Corda a corda</button></div>
+      </div>
+      <div class="tn-note" id="tNote">–</div>
+      <div class="tn-hz" id="tHz">Toque uma corda</div>
+      <svg class="tn-gauge" id="tGauge" viewBox="0 0 360 250" aria-hidden="true">
+        <g id="tTicks"></g>
+        <text x="22" y="150" font-size="22" fill="#8A7A6C" font-family="serif" text-anchor="middle">♭</text>
+        <text x="338" y="150" font-size="22" fill="#8A7A6C" font-family="serif" text-anchor="middle">♯</text>
+        <g id="tNeedle" style="transform-origin:180px 236px;transition:transform .12s ease-out"><line x1="180" y1="236" x2="180" y2="40" stroke="#F7EEE4" stroke-width="3" stroke-linecap="round"/></g>
+        <circle cx="180" cy="236" r="13" fill="none" stroke="#3A302A" stroke-width="2"/><circle cx="180" cy="236" r="5" fill="#8A7A6C"/>
       </svg>
-      <div class="st" id="tStatus">Toque em “Ligar microfone”</div>
-      <div class="muted num" id="tHz">&nbsp;</div>
-      <button class="btn primary big" id="tMic">Ligar microfone</button>
-      <div class="tip" id="tMicHelp" hidden style="text-align:left"></div>
+      <div class="tn-msg" id="tStatus">&nbsp;</div>
+      <div class="chroma" id="tChroma"></div>
+      <div id="tCorda" hidden style="width:100%;display:grid;gap:10px;justify-items:center">
+        <svg class="tn-head" id="tHead" viewBox="0 0 300 230" aria-label="Escolha a corda"></svg>
+        <div class="tn-row">
+          <label><input type="checkbox" id="tAuto" checked> Detectar a corda</label>
+          <button class="btn small" id="tRef">▶ Ouvir a nota</button>
+          <button class="btn small" id="tReset">Recomeçar</button>
+        </div>
+      </div>
+      <div class="tn-help" id="tMicHelp" hidden></div>
     </div>
     <div class="grid" style="align-content:start">
-      <div class="card"><h3>Afinar de ouvido</h3><p class="muted" style="margin:-6px 0 10px;font-size:.88rem">Toque uma corda abaixo: o tom de referência fica soando até você tocar de novo. Gire a tarraxa até as duas notas pararem de “ondular”.</p><div class="strs" id="tStrings"></div></div>
-      <div class="card dark"><h3>Método da 5ª casa</h3><p style="margin:0">Com a 6ª corda afinada, a casa 5 de cada corda dá a nota da corda seguinte. A exceção é a 3ª corda: use a casa 4 para afinar a 2ª.</p></div>
+      <div class="card"><h3>Afinação</h3><div class="seg" id="tTuning"></div>
+        <p class="muted" style="margin:12px 0 0;font-size:.9rem" id="tTuneNotes"></p></div>
+      <div class="card"><h3>Afinar de ouvido</h3><p class="muted" style="margin:-6px 0 10px;font-size:.88rem">O tom fica soando até você tocar de novo. Gire a tarraxa até as duas notas pararem de “ondular”.</p><div class="strs" id="tStrings"></div></div>
+      <div class="card dark"><h3>Dicas</h3><p style="margin:0">Toque uma corda por vez e deixe soar. Afine sempre subindo até a nota: se passar, afrouxe abaixo e suba de novo. Com a 6ª corda afinada, a casa 5 de cada corda dá a nota da seguinte (na 3ª corda, use a casa 4).</p></div>
     </div>
   </div>
 </section>
@@ -1491,7 +1557,7 @@ function pentaBox(root, mode, k){
 }
 function renderShapes(){
   const mode = $("#fbMode").value, seg = $("#fbShape"); seg.textContent = "";
-  const labels = isPenta(mode) ? ["Braço todo","Desenho 1","2","3","4","5"] : ["Braço todo"];
+  const labels = isPenta(mode) ? ["Braço todo","1","2","3","4","5"] : ["Braço todo"];
   if(!isPenta(mode)) E.shape = 0;
   labels.forEach((l,i)=>{ const b = el("button",{text:l,"aria-pressed":E.shape===i?"true":"false"}); b.addEventListener("click", ()=>{ E.shape = i; pressSeg(seg,b); renderBoard(); }); seg.appendChild(b); });
   $("#fbPlay").hidden = !isPenta(mode) || E.shape===0;
@@ -1766,19 +1832,60 @@ REC_EX.forEach(x=>$("#recEx").appendChild(el("option",{value:x.id,text:x.name}))
 function renderRec(){ const tb = $("#recTable"); tb.textContent = ""; REC_EX.forEach(x=>{ const r = S.bpm[x.id]; tb.appendChild(el("tr",null,[el("td",{text:x.name}), el("td",{text: r ? r.max+" bpm" : "–"})])); }); }
 $("#recBtn").addEventListener("click", ()=>{ const id = $("#recEx").value, cur = S.bpm[id]; if(!cur || MT.bpm > cur.max){ S.bpm[id] = {max:MT.bpm, date:dayKey()}; save(); renderRec(); toast("Novo BPM máximo: "+MT.bpm+"."); } else toast("Seu máximo nesse exercício é "+cur.max+" bpm."); });
 
+const MIC_BLOCKED_TXT = "O microfone foi negado. Toque no cadeado ao lado do endereço (ou em Configurações do site) e permita o microfone. No iPhone, veja em Ajustes > Safari > Microfone. Depois toque em “Ligar” de novo.";
 /* ================= AFINADOR ================= */
 const TUNINGS = [
   {nm:"Padrão", m:[40,45,50,55,59,64]},
   {nm:"Meio tom abaixo", m:[39,44,49,54,58,63]},
   {nm:"Drop D", m:[38,45,50,55,59,64]}
 ];
-let TU = {t:0, ref:null, refT:null, mic:false, stream:null, an:null, buf:null, timer:null, hist:[]};
-TUNINGS.forEach((t,i)=>{ const b = el("button",{text:t.nm,"aria-pressed":i===0?"true":"false"}); b.addEventListener("click", ()=>{ TU.t = i; pressSeg($("#tTuning"), b); stopRef(); renderStrings(); }); $("#tTuning").appendChild(b); });
-(function ticks(){ let s=''; for(let c=-50;c<=50;c+=10){ const a=(c/50)*80*Math.PI/180, long = c%50===0; s+='<line x1="'+(200+Math.sin(a)*148)+'" y1="'+(200-Math.cos(a)*148)+'" x2="'+(200+Math.sin(a)*(long?126:136))+'" y2="'+(200-Math.cos(a)*(long?126:136))+'" stroke="var(--ink-2)" stroke-width="2"/>'; } $("#ticks").innerHTML = s; })();
+const CHROMA = ["A","A#","B","C","C#","D","D#","E","F","F#","G","G#"];
+let TU = {t:0, mode:"crom", ref:null, refT:null, mic:false, stream:null, an:null, buf:null, timer:null, hist:[], sel:0, tuned:[false,false,false,false,false,false], hold:0, smooth:null, last:0};
+TUNINGS.forEach((t,i)=>{ const b = el("button",{text:t.nm,"aria-pressed":i===0?"true":"false"}); b.addEventListener("click", ()=>{ TU.t = i; pressSeg($("#tTuning"), b); stopRef(); TU.tuned = [false,false,false,false,false,false]; renderStrings(); renderHead(); }); $("#tTuning").appendChild(b); });
+CHROMA.forEach(n=>$("#tChroma").appendChild(el("span",{text:n,"data-n":n})));
+(function ticks(){
+  let s = "";
+  for(let c=-50; c<=50; c+=5){
+    if(c===0) continue;
+    const a = c/50*42*Math.PI/180, major = c%10===0;
+    const r1 = 196, r2 = major ? 214 : 205;
+    s += '<line x1="'+(180+Math.sin(a)*r1)+'" y1="'+(236-Math.cos(a)*r1)+'" x2="'+(180+Math.sin(a)*r2)+'" y2="'+(236-Math.cos(a)*r2)+'" stroke="'+(Math.abs(c)<=5?"#4CC27E":"#5A4D43")+'" stroke-width="'+(major?3:2)+'" stroke-linecap="round"/>';
+  }
+  s += '<g id="tCenter"><line x1="175" y1="22" x2="175" y2="44" stroke="#8A7A6C" stroke-width="3" stroke-linecap="round"/><line x1="185" y1="22" x2="185" y2="44" stroke="#8A7A6C" stroke-width="3" stroke-linecap="round"/></g>';
+  $("#tTicks").innerHTML = s;
+})();
+function noteName(m){ return NOTES[((m%12)+12)%12]; }
 function renderStrings(){
   const box = $("#tStrings"); box.textContent = "";
-  TUNINGS[TU.t].m.forEach((m,i)=>{ const b = el("button",{class:TU.ref===i?"on":""},[NOTES[m%12], el("small",{text:(6-i)+"ª corda"})]); b.addEventListener("click", ()=>toggleRef(i)); box.appendChild(b); });
+  const tun = TUNINGS[TU.t].m;
+  $("#tTuneNotes").textContent = "Da 6ª para a 1ª corda: " + tun.map(m=>noteName(m)+(Math.floor(m/12)-1)).join(" · ");
+  tun.forEach((m,i)=>{ const b = el("button",{class:TU.ref===i?"on":""},[noteName(m), el("small",{text:(6-i)+"ª corda"})]); b.addEventListener("click", ()=>toggleRef(i)); box.appendChild(b); });
 }
+function renderHead(){
+  const tun = TUNINGS[TU.t].m;
+  // mão do violão: 3 tarraxas de cada lado; cordas 6,5,4 à esquerda (de baixo para cima) e 3,2,1 à direita
+  let s = '<path d="M110 228 L104 40 Q104 14 130 10 L170 10 Q196 14 196 40 L190 228 Z" fill="#2B241F" stroke="#3A302A" stroke-width="2"/>';
+  s += '<rect x="108" y="214" width="84" height="8" rx="2" fill="#E6D7C0"/>';
+  const pos = [[0,166],[0,110],[0,54],[1,54],[1,110],[1,166]]; // índice da afinação 0 = 6ª corda
+  const stringX = [122,135,148,161,174,187];
+  tun.forEach((m,i)=>{
+    const [side, y] = pos[i], px = side ? 196 : 104, cx = side ? 250 : 50;
+    s += '<line x1="'+stringX[i]+'" y1="228" x2="'+(side?184:116)+'" y2="'+y+'" stroke="#E6D7C0" stroke-width="'+(2.4-i*0.28)+'" opacity=".75"/>';
+    s += '<line x1="'+px+'" y1="'+y+'" x2="'+(side?cx-26:cx+26)+'" y2="'+y+'" stroke="#8A7A6C" stroke-width="5" stroke-linecap="round"/>';
+    const sel = TU.sel===i, ok = TU.tuned[i];
+    const fill = sel ? "#FF6B00" : ok ? "#2E9E5B" : "#2B241F", stroke = sel ? "#FF6B00" : ok ? "#2E9E5B" : "#5A4D43";
+    s += '<g class="peg" data-i="'+i+'" role="button" aria-label="'+(6-i)+'ª corda, '+noteName(m)+'"><circle cx="'+cx+'" cy="'+y+'" r="25" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>';
+    s += '<text x="'+cx+'" y="'+(y+(ok&&!sel?2:7))+'" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="'+(ok&&!sel?17:21)+'" fill="#F7EEE4">'+noteName(m)+'</text>';
+    if(ok && !sel) s += '<text x="'+cx+'" y="'+(y+17)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Manrope, sans-serif">✓</text>';
+    s += '<text x="'+cx+'" y="'+(y+40)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#8A7A6C" font-family="Manrope, sans-serif">'+(6-i)+'ª</text></g>';
+  });
+  $("#tHead").innerHTML = s;
+}
+$("#tHead").addEventListener("click", e=>{ const g = e.target.closest(".peg"); if(!g) return; TU.sel = +g.dataset.i; $("#tAuto").checked = false; TU.hold = 0; renderHead(); showTarget(); });
+function showTarget(){ if(TU.mode!=="corda") return; const m = TUNINGS[TU.t].m[TU.sel]; setNote(m, false); if(!TU.mic) $("#tHz").textContent = "Alvo: "+mtof(m).toFixed(1)+" Hz"; }
+$("#tMode").addEventListener("click", e=>{ const b = e.target.closest("button"); if(!b) return; TU.mode = b.dataset.m; pressSeg($("#tMode"), b); $("#tCorda").hidden = TU.mode!=="corda"; $("#tChroma").hidden = TU.mode==="corda"; renderHead(); if(TU.mode==="corda") showTarget(); else { $("#tNote").textContent = "–"; $("#tHz").textContent = TU.mic ? "Toque uma corda" : "Ligue o microfone"; } });
+$("#tRef").addEventListener("click", ()=>{ if(!audio()) return; pluck(mtof(TUNINGS[TU.t].m[TU.sel]), null, 2.4, 0.38); });
+$("#tReset").addEventListener("click", ()=>{ TU.tuned = [false,false,false,false,false,false]; TU.sel = 0; renderHead(); showTarget(); });
 function stopRef(){ clearInterval(TU.refT); TU.refT = null; TU.ref = null; }
 function toggleRef(i){
   if(!audio()) return;
@@ -1787,8 +1894,14 @@ function toggleRef(i){
   const ring = ()=>pluck(mtof(m), null, 2.4, 0.38); ring(); TU.refT = setInterval(ring, 2300);
   renderStrings();
 }
+function setNote(m, ok){
+  const box = $("#tNote"); box.textContent = ""; box.appendChild(document.createTextNode(noteName(m))); box.appendChild(el("sub",{text:String(Math.floor(m/12)-1)}));
+  box.classList.toggle("ok", !!ok);
+  $$("#tChroma span").forEach(s=>s.classList.toggle("on", s.dataset.n===noteName(m)));
+}
+function setNeedle(cents){ const c = Math.max(-50, Math.min(50, cents)); $("#tNeedle").style.transform = "rotate("+(c/50*42)+"deg)"; const ok = Math.abs(cents)<=5; $("#tCenter").querySelectorAll("line").forEach(l=>l.setAttribute("stroke", ok?"#4CC27E":"#8A7A6C")); $("#tNeedle line").setAttribute("stroke", ok?"#4CC27E":"#F7EEE4"); }
 function autoCorrelate(buf, sr){
-  let size = buf.length, rms = 0; for(let i=0;i<size;i++) rms += buf[i]*buf[i]; rms = Math.sqrt(rms/size); if(rms < 0.012) return -1;
+  let size = buf.length, rms = 0; for(let i=0;i<size;i++) rms += buf[i]*buf[i]; rms = Math.sqrt(rms/size); if(rms < 0.01) return -1;
   let r1 = 0, r2 = size-1; const th = 0.2;
   for(let i=0;i<size/2;i++) if(Math.abs(buf[i])<th){ r1=i; break; }
   for(let i=1;i<size/2;i++) if(Math.abs(buf[size-i])<th){ r2=size-i; break; }
@@ -1802,42 +1915,57 @@ function autoCorrelate(buf, sr){
 }
 function micHelp(kind){
   const h = $("#tMicHelp"); h.hidden = false;
-  h.textContent = kind==="blocked"
-    ? "O microfone foi negado. Toque no cadeado ao lado do endereço (ou em Configurações do site) e permita o microfone. No iPhone, veja em Ajustes > Safari > Microfone. Depois toque em “Ligar microfone” de novo."
-    : "Este navegador não oferece acesso ao microfone. Abra o app no Chrome ou no Safari, pelo endereço com https.";
+  h.textContent = kind==="blocked" ? MIC_BLOCKED_TXT : "Este navegador não oferece acesso ao microfone. Use os tons de referência ao lado.";
   $("#tStatus").textContent = "Microfone indisponível"; $("#tStatus").classList.remove("ok");
 }
 async function startMic(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ micHelp("none"); return; }
   if(!audio()) return;
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ micHelp("none"); return; }
   try { TU.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
   catch(e){ micHelp("blocked"); return; }
   $("#tMicHelp").hidden = true;
   const src = ctx.createMediaStreamSource(TU.stream); TU.an = ctx.createAnalyser(); TU.an.fftSize = 2048; src.connect(TU.an);
-  TU.buf = new Float32Array(TU.an.fftSize); TU.mic = true; TU.hist = [];
-  $("#tMic").textContent = "Desligar microfone"; $("#tStatus").textContent = "Toque uma corda solta";
-  TU.timer = setInterval(readPitch, 80);
+  TU.buf = new Float32Array(TU.an.fftSize); TU.mic = true; TU.hist = []; TU.smooth = null;
+  $("#tMic").classList.add("on"); $("#tMic").setAttribute("aria-pressed","true"); $("#tMicTxt").textContent = "Ouvindo";
+  $("#tHz").textContent = "Toque uma corda"; $("#tStatus").innerHTML = "&nbsp;";
+  TU.timer = setInterval(readPitch, 70);
 }
 function stopMic(){
   clearInterval(TU.timer); if(TU.stream) TU.stream.getTracks().forEach(t=>t.stop());
-  TU.stream = null; TU.mic = false; $("#tMic").textContent = "Ligar microfone"; $("#tNote").textContent = "–"; $("#tHz").innerHTML = "&nbsp;"; $("#needle").style.transform = "rotate(0deg)";
+  TU.stream = null; TU.mic = false; $("#tMic").classList.remove("on"); $("#tMic").setAttribute("aria-pressed","false"); $("#tMicTxt").textContent = "Ligar"; $("#tLvl").style.height = "0";
+  setNeedle(0); $("#tStatus").innerHTML = "&nbsp;";
+  if(TU.mode==="corda") showTarget(); else { $("#tNote").textContent = "–"; $("#tNote").classList.remove("ok"); $("#tHz").textContent = "Ligue o microfone"; $$("#tChroma span").forEach(s=>s.classList.remove("on")); }
 }
 function readPitch(){
   TU.an.getFloatTimeDomainData(TU.buf);
-  const f = autoCorrelate(TU.buf, ctx.sampleRate); if(f < 60 || f > 1200) return;
+  let rms = 0; for(let i=0;i<TU.buf.length;i++) rms += TU.buf[i]*TU.buf[i]; rms = Math.sqrt(rms/TU.buf.length);
+  $("#tLvl").style.height = Math.min(100, rms*900)+"%";
+  const f = autoCorrelate(TU.buf, ctx.sampleRate);
+  if(f < 60 || f > 1400){ if(Date.now()-TU.last > 1500){ TU.hist = []; TU.smooth = null; } return; }
+  TU.last = Date.now();
   TU.hist.push(f); if(TU.hist.length > 5) TU.hist.shift();
-  const fs = [...TU.hist].sort((a,b)=>a-b)[Math.floor(TU.hist.length/2)];
-  const tun = TUNINGS[TU.t].m, midiF = 69 + 12*Math.log2(fs/440);
-  const target = tun.reduce((a,m)=>Math.abs(m-midiF)<Math.abs(a-midiF)?m:a);
-  const cents = Math.round((midiF-target)*100);
-  $("#tNote").textContent = NOTES[target%12];
-  $("#tHz").textContent = fs.toFixed(1)+" Hz · "+(cents>0?"+":"")+cents+" cents · "+(6-tun.indexOf(target))+"ª corda";
-  $("#needle").style.transform = "rotate("+(Math.max(-50,Math.min(50,cents))/50*80)+"deg)";
+  const med = [...TU.hist].sort((a,b)=>a-b)[Math.floor(TU.hist.length/2)];
+  const midiF = 69 + 12*Math.log2(med/440);
+  TU.smooth = TU.smooth===null ? midiF : TU.smooth*0.6 + midiF*0.4;
+  const mf = TU.smooth;
+  let target, cents;
+  const tun = TUNINGS[TU.t].m;
+  if(TU.mode==="corda"){
+    if($("#tAuto").checked){ const near = tun.reduce((a,m,i)=>Math.abs(m-mf)<Math.abs(tun[a]-mf)?i:a, 0); if(near!==TU.sel){ TU.sel = near; TU.hold = 0; renderHead(); } }
+    target = tun[TU.sel]; cents = Math.round((mf-target)*100);
+  } else { target = Math.round(mf); cents = Math.round((mf-target)*100); }
+  const ok = Math.abs(cents) <= 5;
+  setNote(target, ok); setNeedle(cents);
+  $("#tHz").textContent = med.toFixed(1).replace(".",",")+" Hz · "+(cents>0?"+":"")+cents+" cents";
   const st = $("#tStatus");
-  if(Math.abs(cents) <= 5){ st.textContent = "Afinada"; st.classList.add("ok"); } else { st.textContent = cents < 0 ? "Grave: aperte a tarraxa" : "Aguda: afrouxe a tarraxa"; st.classList.remove("ok"); }
+  if(TU.mode==="corda" && Math.abs(cents) > 50){ st.textContent = cents < 0 ? "Muito grave: aperte bastante a tarraxa" : "Muito aguda: afrouxe bastante a tarraxa"; st.classList.remove("ok"); TU.hold = 0; return; }
+  if(ok){
+    st.textContent = "Afinada"; st.classList.add("ok");
+    if(TU.mode==="corda"){ TU.hold++; if(TU.hold===12 && !TU.tuned[TU.sel]){ TU.tuned[TU.sel] = true; if(navigator.vibrate) navigator.vibrate(60); const next = [0,1,2,3,4,5].find(i=>!TU.tuned[i]); if(next===undefined){ st.textContent = "Todas as cordas afinadas!"; toast("Violão afinado!"); } else if(!$("#tAuto").checked){ TU.sel = next; } renderHead(); } }
+  } else { st.textContent = cents < 0 ? "Grave: aperte a tarraxa" : "Aguda: afrouxe a tarraxa"; st.classList.remove("ok"); TU.hold = 0; }
 }
 $("#tMic").addEventListener("click", ()=>{ if(TU.mic) stopMic(); else startMic(); });
+renderHead(); $("#tHz").textContent = "Ligue o microfone";
 
 /* ================= QUIZ ================= */
 let qz = null;
@@ -1909,6 +2037,50 @@ $("#cfgSave").addEventListener("click", async ()=>{
   catch(e){ syncMsg("Não consegui acessar o URL. Confira se a implantação permite acesso a “Qualquer pessoa”."); }
 });
 $("#cfgNow").addEventListener("click", ()=>{ syncMsg("Sincronizando…"); syncPull(); });
+
+
+/* ================= INSTALAÇÃO ================= */
+let installEvt = null;
+const isStandalone = ()=> window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
+const inAppBrowser = ()=> /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent);
+const isIOS = ()=> /iPhone|iPad|iPod/i.test(navigator.userAgent);
+function renderInstall(){
+  const box = $("#installBox"); if(!box) return;
+  if(isStandalone()){ box.hidden = true; return; }
+  const txt = $("#installTxt"), btn = $("#installBtn");
+  if(installEvt){ box.hidden = false; btn.hidden = false; txt.textContent = "Abre em tela cheia, sem a barra do navegador."; }
+  else if(inAppBrowser()){ box.hidden = false; btn.hidden = true; txt.textContent = "Você está no navegador de outro app. Abra este endereço no Chrome (ou no Safari, no iPhone) para instalar."; }
+  else if(isIOS()){ box.hidden = false; btn.hidden = true; txt.textContent = "No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”."; }
+  else box.hidden = true;
+  $("#diagInstall").hidden = !installEvt;
+}
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt = e; renderInstall(); });
+window.addEventListener("appinstalled", ()=>{ installEvt = null; renderInstall(); toast("App instalado! Abra pelo ícone na tela inicial."); });
+async function doInstall(){ if(!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch(e){} installEvt = null; renderInstall(); }
+$("#installBtn").addEventListener("click", doInstall);
+$("#diagInstall").addEventListener("click", doInstall);
+setTimeout(renderInstall, 2500);
+$("#diagBtn").addEventListener("click", async ()=>{
+  const out = $("#diagOut"); out.textContent = "";
+  const add = (ok, title, fix)=> out.appendChild(el("li",null,[el("span",{text:(ok?"✓ ":"✕ ")+title, style:"font-weight:800;color:"+(ok?"var(--ok)":"var(--bad)")}), fix && !ok ? el("div",{class:"muted",style:"font-size:.88rem;margin:2px 0 6px",text:fix}) : null]));
+  out.appendChild(el("li",{class:"muted",style:"font-weight:700",text: isStandalone() ? "Aberto como app instalado (sem a barra do navegador)." : "Aberto no navegador."}));
+  add(!inAppBrowser(), "Navegador compatível", "Este é o navegador de outro app (Instagram, WhatsApp...). Copie o endereço e abra no Chrome.");
+  add(location.protocol==="https:" || location.hostname==="localhost", "Endereço seguro (https)", "Abra o app pelo endereço https://...github.io/...");
+  let man = null;
+  try { const link = document.querySelector('link[rel="manifest"]'); const r = await fetch(link.href, {cache:"no-store"}); if(r.ok) man = await r.json(); add(!!man, "Manifesto encontrado", "O arquivo manifest.webmanifest não foi encontrado. Envie-o para a mesma pasta do index.html no GitHub."); }
+  catch(e){ add(false, "Manifesto encontrado", "O arquivo manifest.webmanifest não foi encontrado ou está com erro. Envie-o de novo, na mesma pasta do index.html."); }
+  if(man){
+    add(man.display==="standalone" || man.display==="fullscreen", "Modo tela cheia configurado", "Envie o manifest.webmanifest deste pacote, que já vem configurado.");
+    for(const size of ["192x192","512x512"]){
+      const ic = (man.icons||[]).find(i=>i.sizes===size);
+      let ok = false; if(ic){ try { const r = await fetch(new URL(ic.src, new URL(document.querySelector('link[rel="manifest"]').href)), {cache:"no-store"}); ok = r.ok; } catch(e){} }
+      add(ok, "Ícone "+size, "A pasta icons não foi encontrada. Envie a pasta icons inteira para o GitHub, ao lado do index.html.");
+    }
+  }
+  let swOk = false; try { const reg = await navigator.serviceWorker.getRegistration(); swOk = !!(reg && (reg.active || reg.waiting || reg.installing)); } catch(e){}
+  add(swOk, "Modo offline ativo (sw.js)", "O arquivo sw.js não foi encontrado. Envie-o para a mesma pasta do index.html e recarregue a página.");
+  if(!isStandalone()) add(!!installEvt || isIOS(), "Chrome pronto para instalar", "Se todos os itens acima estão certos, recarregue a página e aguarde alguns segundos. Se você já tinha um atalho do app, apague-o da tela inicial e tente de novo pelo menu ⋮ > Instalar app.");
+});
 
 /* ================= navegação ================= */
 const VIEWS = ["config","hoje","acordes","musicas","praticar","trilha","escalas","levadas","ouvido","bases","metronomo","afinador","quiz"];
