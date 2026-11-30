@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cordas">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -2074,7 +2074,7 @@ $("#diagBtn").addEventListener("click", async ()=>{
     for(const size of ["192x192","512x512"]){
       const ic = (man.icons||[]).find(i=>i.sizes===size);
       let ok = false; if(ic){ try { const r = await fetch(new URL(ic.src, new URL(document.querySelector('link[rel="manifest"]').href)), {cache:"no-store"}); ok = r.ok; } catch(e){} }
-      add(ok, "Ícone "+size, "A pasta icons não foi encontrada. Envie a pasta icons inteira para o GitHub, ao lado do index.html.");
+      add(ok, "Ícone "+size, "O ícone "+size+" não foi encontrado. Envie os arquivos icon-192.png e icon-512.png para a mesma pasta do index.html.");
     }
   }
   let swOk = false; try { const reg = await navigator.serviceWorker.getRegistration(); swOk = !!(reg && (reg.active || reg.waiting || reg.installing)); } catch(e){}

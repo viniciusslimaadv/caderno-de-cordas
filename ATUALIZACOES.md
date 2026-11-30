@@ -17,5 +17,5 @@
 - Etiquetas e grupos de botões centralizados; metrônomo numa linha só; campos no tema escuro.
 
 ## Como subir
-Envie TODOS os arquivos para a raiz do repositório (a mesma pasta do index.html), substituindo os antigos:
-index.html, sw.js, manifest.webmanifest, a pasta icons e o CLAUDE.md.
+Envie TODOS os arquivos para a raiz do repositório (a mesma pasta do index.html), substituindo os antigos. Não há mais pastas: os ícones agora ficam soltos, para funcionar também no upload pelo celular.
+index.html, sw.js, manifest.webmanifest, icon-180.png, icon-192.png, icon-512.png, icon-maskable-512.png e CLAUDE.md.

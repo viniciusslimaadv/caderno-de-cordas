@@ -1,6 +1,6 @@
 # Caderno de Cordas – regras do projeto
 
-App de estudos de violão e guitarra publicado no GitHub Pages. Tudo fica em um único `index.html` (HTML, CSS e JavaScript juntos), mais `sw.js` (modo offline), `manifest.webmanifest` e a pasta `icons`.
+App de estudos de violão e guitarra publicado no GitHub Pages. Tudo fica em um único `index.html` (HTML, CSS e JavaScript juntos), mais `sw.js` (modo offline), `manifest.webmanifest` e os ícones `icon-*.png`, todos soltos na raiz (sem pastas).
 
 ## A cada mudança
 - Aumente o número em `const CACHE = "cordas-vN"` no `sw.js`, senão o celular continua mostrando a versão antiga.
