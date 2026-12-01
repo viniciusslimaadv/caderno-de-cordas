@@ -336,6 +336,33 @@ textarea{width:100%;min-height:230px;font-family:"JetBrains Mono",ui-monospace,M
 .tn .btn.primary{background:#FF6B00;color:#fff}
 .tn label{color:#D8C9B9;font-weight:700;display:flex;gap:6px;align-items:center}
 .tn-help{background:#2B241F;color:#D8C9B9;border-radius:14px;padding:12px 14px;font-size:.9rem;text-align:left;width:100%}
+
+/* roteiro das atividades */
+.act > div:nth-child(2){cursor:pointer}
+.act .name::after{content:"›";margin-left:auto;color:var(--ink-2);font-size:1.3rem;line-height:1;padding-left:6px}
+.gsheet{position:fixed;inset:0;z-index:45;display:flex;align-items:flex-end;justify-content:center}
+.gs-back{position:absolute;inset:0;background:rgba(14,11,9,.55)}
+.gs-panel{position:relative;background:var(--bg);width:min(600px,100%);max-height:88vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:0 16px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.3);animation:gsUp .22s ease-out}
+@media(min-width:761px){.gsheet{align-items:center}.gs-panel{border-radius:24px;max-height:86vh}}
+@keyframes gsUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.gs-head{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 0 12px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.gs-head .ttl{font-family:"Anton",Impact,sans-serif;font-size:1.9rem;line-height:1;text-transform:uppercase}
+.gs-head .gs-sub{color:var(--ink-2);font-weight:700;font-size:.88rem;margin-top:4px}
+.gs-close{width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);font-size:1.3rem;font-weight:800;padding:0}
+.gs-timer{display:flex;align-items:center;gap:12px;background:var(--dark);color:var(--dark-ink);border-radius:18px;padding:12px 14px;margin:14px 0}
+.gs-timer .tv{font-family:"Anton",Impact,sans-serif;font-size:2.2rem;line-height:1;font-variant-numeric:tabular-nums;flex:1}
+.gs-timer small{display:block;font-family:"Manrope",sans-serif;font-size:.78rem;color:#B3A393;font-weight:700}
+.gs-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.gs-step{background:var(--surface);box-shadow:0 0 0 1px var(--line);border-radius:18px;padding:14px}
+.gs-step.done{opacity:.62}
+.gs-step .gs-top{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start}
+.gs-step input{width:22px;height:22px;accent-color:var(--ok);margin-top:1px}
+.gs-step b{font-weight:800;display:block}
+.gs-step .min{font-size:.78rem;font-weight:800;color:var(--accent-text);background:var(--accent-soft);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.gs-step p{margin:6px 0 0;color:var(--ink-2);font-size:.92rem}
+.gs-step pre{margin:10px 0 0;background:var(--soft);border-radius:12px;padding:10px;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.78rem;line-height:1.35;overflow-x:auto}
+.gs-step .row{margin-top:10px;gap:8px}
+.gs-empty{color:var(--ink-2);font-size:.92rem;margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -650,6 +677,7 @@ textarea{width:100%;min-height:230px;font-family:"JetBrains Mono",ui-monospace,M
 </section>
 </main>
 <div class="sheet-pop" id="pop" hidden></div>
+<div class="gsheet" id="guide" hidden><div class="gs-back" id="guideBack"></div><div class="gs-panel" id="guidePanel" role="dialog" aria-modal="true" aria-labelledby="guideTitle"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
 (function(){
@@ -681,7 +709,7 @@ const MODULES = [
   {n:1, t:"Notas e o braço do violão", sum:"São 12 notas, e cada casa sobe meio tom. Entre as notas naturais há um tom inteiro, exceto entre E–F e B–C. Cordas soltas: E–A–D–G–B–E.", ex:[
     ["Falar o nome de cada nota na 6ª corda, da casa 0 à 12", 0],
     ["Repetir na 5ª corda, de A até A", 0],
-    ["Jogo diário: sortear uma nota e achá-la nas cordas 6 e 5 (use o desafio na aba Braço)", 0],
+    ["Jogo diário: sortear uma nota e achá-la nas cordas 6 e 5 (use o desafio em Praticar > Escalas)", 0],
     ["Afinar o violão pelo método da 5ª casa", 0],
     ["Tocar o power chord de G com o dedo 1 na 3ª casa da 6ª corda", 1]]},
   {n:2, t:"Intervalos e formação de acordes", sum:"Acorde maior = tônica + terça maior (4 semitons) + quinta justa (7). No menor, a terça desce meio tom. Tétrades acrescentam a sétima.", ex:[
@@ -2082,6 +2110,81 @@ $("#diagBtn").addEventListener("click", async ()=>{
   if(!isStandalone()) add(!!installEvt || isIOS(), "Chrome pronto para instalar", "Se todos os itens acima estão certos, recarregue a página e aguarde alguns segundos. Se você já tinha um atalho do app, apague-o da tela inicial e tente de novo pelo menu ⋮ > Instalar app.");
 });
 
+
+/* ================= ROTEIRO DAS ATIVIDADES ================= */
+const TAB_CROM = "e|-----------------------1-2-3-4-|\nB|-------------------1-2-3-4-----|\n   ... (o mesmo em cada corda) ...\nE|-1-2-3-4-----------------------|";
+const TAB_ARANHA = "D|-----------------2-----4-|\nA|-----2-----4---1-----3---|\nE|---1-----3---------------|";
+const TAB_PM = "   PM--------------|\nD|-2-2-2-2-5-5-7-7--|\nA|-2-2-2-2-5-5-7-7--|\nE|-0-0-0-0-3-3-5-5--|";
+function goMetro(bpm){ closeGuide(); setBpm(bpm); location.hash = "#metronomo"; }
+function goTo(hash){ closeGuide(); location.hash = hash; }
+function stepDone(key){ const d = day(); return !!(d.steps && d.steps[key]); }
+function setStepDone(key, v){ const d = day(); d.steps = d.steps || {}; if(v) d.steps[key] = true; else delete d.steps[key]; save(); }
+function currentModule(){ return MODULES.find(m=>m.ex.some((_,i)=>!S.ex["m"+m.n+"e"+i])) || MODULES[MODULES.length-1]; }
+function guideSteps(id){
+  if(id==="aquec") return [
+    {k:"aq1", t:"Cromático 1-2-3-4", min:2, p:"Um dedo por casa, subindo da 6ª à 1ª corda e voltando. Depois desloque uma casa e repita. Palhetada alternada.", tab:TAB_CROM, a:[["Metrônomo em 60 bpm", ()=>goMetro(60)]]},
+    {k:"aq2", t:"Aranha", min:2, p:"Dedos 1 e 3 numa corda, 2 e 4 na corda de cima. Deixe cada dedo apertado até ele precisar se mover.", tab:TAB_ARANHA, a:[["Metrônomo em 60 bpm", ()=>goMetro(60)]]},
+    {k:"aq3", t:"Alongar e soltar", min:1, p:"Abra e feche as mãos 10 vezes, gire os pulsos devagar e alongue os dedos puxando de leve para trás. Sem dor."}
+  ];
+  if(id==="teoria"){
+    const m = currentModule(), pend = m.ex.map((e,i)=>({e,i})).filter(x=>!S.ex["m"+m.n+"e"+x.i]);
+    const steps = [{k:"te0", t:"Módulo "+m.n+": "+m.t, min:2, p:m.sum, a:[["Abrir a trilha", ()=>goTo("#trilha")]]}];
+    pend.slice(0,3).forEach(x=>steps.push({k:"m"+m.n+"e"+x.i, ex:true, t:x.e[0], min:3, p: x.e[1] ? "Exercício que já prepara a guitarra." : "Marque quando conseguir fazer sem travar."}));
+    steps.push({k:"te9", t:"Teste rápido", min:2, p:"Responda algumas perguntas para fixar.", a:[["Fazer o quiz", ()=>goTo("#quiz")]]});
+    return steps;
+  }
+  if(id==="musicas"){
+    const songs = S.songs.slice().sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,4);
+    const steps = [{k:"mu1", t:"Escolha uma música", min:1, p: songs.length ? "Toque numa das suas cifras para abrir." : "Você ainda não tem cifras salvas. Cole uma do Cifra Club.", a: songs.length ? songs.map(s=>[s.title, ()=>{ closeGuide(); location.hash = "#musicas"; setTimeout(()=>openSong(s.id), 60); }]) : [["Adicionar cifra", ()=>{ closeGuide(); location.hash = "#musicas"; setTimeout(()=>openEditor(null), 60); }]]}];
+    steps.push({k:"mu2", t:"Toque do começo ao fim", min:4, p:"Sem parar nos erros: mantenha o ritmo e troque o acorde na hora certa, mesmo que algum saia sujo."});
+    steps.push({k:"mu3", t:"Aplique a teoria", min:3, p:"Na análise da música, veja o tom e os graus. Use “Menos movimento” e compare as posições."});
+    steps.push({k:"mu4", t:"Repita a parte mais difícil", min:2, p:"Escolha o trecho que travou e toque 5 vezes seguidas, devagar."});
+    return steps;
+  }
+  if(id==="ponte"){
+    const br = []; MODULES.forEach(m=>m.ex.forEach((e,i)=>{ if(e[1]) br.push({k:"m"+m.n+"e"+i, t:e[0], m:m.n}); }));
+    const pend = br.filter(x=>!S.ex[x.k]).slice(0,2);
+    const steps = pend.map(x=>({k:x.k, ex:true, t:x.t, min:2, p:"Da trilha, módulo "+x.m+"."}));
+    steps.push({k:"po1", t:"Power chords com palm mute", min:2, p:"Apoie a lateral da mão direita sobre as cordas, perto da ponte. Tudo para baixo, som seco.", tab:TAB_PM, a:[["Metrônomo em 80 bpm", ()=>goMetro(80)], ["Ver power chords", ()=>{ S.inst = "guitarra"; save(); renderInst(); C.type = "5"; syncChordPickers(); renderChordPage(); goTo("#acordes"); }]]});
+    steps.push({k:"po2", t:"Pentatônica com palhetada alternada", min:1, p:"Desenho 1 da pentatônica de Lá menor, subindo e descendo.", a:[["Abrir a escala", ()=>{ $("#fbRoot").value = "9"; $("#fbMode").value = "pentamenor"; E.shape = 1; renderShapes(); renderBoard(); goTo("#escalas"); }]]});
+    return steps;
+  }
+  return [
+    {k:"li1", t:"Improvise sobre uma base", min:4, p:"Escolha uma base e use só 3 ou 4 notas da escala indicada. Frases curtas, com pausas.", a:[["Abrir as bases", ()=>goTo("#bases")]]},
+    {k:"li2", t:"Uma fase do treino de ouvido", min:3, p:"10 perguntas rápidas. Tente ganhar uma estrela a mais.", a:[["Abrir o treino", ()=>goTo("#ouvido")]]},
+    {k:"li3", t:"Tire uma música de ouvido", min:3, p:"Ache a nota que soa como “casa” (a tônica) e teste os acordes do campo harmônico dela.", a:[["Ver o campo harmônico", ()=>goTo("#escalas")]]}
+  ];
+}
+let guideOpen = null;
+function renderGuide(){
+  const id = guideOpen; if(!id) return;
+  const a = ACTS.find(x=>x.id===id), run = S.run.act===id, panel = $("#guidePanel"); panel.textContent = "";
+  const close = el("button",{class:"gs-close","aria-label":"Fechar",text:"×"}); close.addEventListener("click", closeGuide);
+  panel.appendChild(el("div",{class:"gs-head"},[el("div",null,[el("div",{class:"ttl",id:"guideTitle"},[el("span",{text:"● ",style:"color:"+ACT_COLOR[id]}), a.name]), el("div",{class:"gs-sub",text:a.hint+(a.goal?" · sugestão de "+a.goal+" min":"")})]), close]));
+  const btn = el("button",{class:"pill",style:"background:"+(run?"#3A302A":"#FF6B00"),text: run ? "Pausar" : (liveAct(id)>0 ? "Continuar" : "Começar")});
+  btn.addEventListener("click", ()=>{ toggleAct(id); renderGuide(); });
+  panel.appendChild(el("div",{class:"gs-timer"},[el("div",{class:"tv",id:"guideTime"},[fmtShort(liveAct(id)), el("small",{text: run ? "cronometrando" : "tempo hoje nesta atividade"})]), btn]));
+  const ul = el("ul",{class:"gs-steps"});
+  const steps = guideSteps(id);
+  if(!steps.length) panel.appendChild(el("p",{class:"gs-empty",text:"Nada pendente aqui. Use o tempo para revisar o que já aprendeu."}));
+  steps.forEach(s=>{
+    const done = s.ex ? !!S.ex[s.k] : stepDone(s.k);
+    const cb = el("input",{type:"checkbox","aria-label":"Concluído: "+s.t}); cb.checked = done;
+    cb.addEventListener("change", ()=>{ if(s.ex){ S.ex[s.k] = cb.checked; save(); renderTrilha(); } else setStepDone(s.k, cb.checked); li.classList.toggle("done", cb.checked); });
+    const li = el("li",{class:"gs-step"+(done?" done":"")},[el("div",{class:"gs-top"},[cb, el("b",{text:s.t}), el("span",{class:"min",text:s.min+" min"})]), s.p ? el("p",{text:s.p}) : null, s.tab ? el("pre",{text:s.tab}) : null]);
+    if(s.a && s.a.length){ const row = el("div",{class:"row"}); s.a.forEach(([lab,fn],i)=>{ const b = el("button",{class:"btn small"+(i===0?" primary":""),text:lab}); b.addEventListener("click", fn); row.appendChild(b); }); li.appendChild(row); }
+    ul.appendChild(li);
+  });
+  panel.appendChild(ul);
+}
+function openGuide(id){ guideOpen = id; $("#guide").hidden = false; document.body.style.overflow = "hidden"; renderGuide(); $("#guidePanel").scrollTop = 0; setTimeout(()=>{ const c = $("#guidePanel .gs-close"); if(c) c.focus(); }, 50); }
+function closeGuide(){ if(!guideOpen) return; guideOpen = null; $("#guide").hidden = true; document.body.style.overflow = ""; renderToday(); }
+$("#guideBack").addEventListener("click", closeGuide);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeGuide(); });
+$("#actList").addEventListener("click", e=>{ if(e.target.closest(".play")) return; const row = e.target.closest(".act"); if(row) openGuide(row.id.replace("act-","")); });
+setInterval(()=>{ if(!guideOpen) return; const t = $("#guideTime"); if(t && t.firstChild) t.firstChild.nodeValue = fmtShort(liveAct(guideOpen)); }, 1000);
+
+window.addEventListener("hashchange", ()=>{ if(guideOpen) closeGuide(); });
 /* ================= navegação ================= */
 const VIEWS = ["config","hoje","acordes","musicas","praticar","trilha","escalas","levadas","ouvido","bases","metronomo","afinador","quiz"];
 const PARENT = {config:"hoje",escalas:"praticar",levadas:"praticar",ouvido:"praticar",bases:"praticar",metronomo:"praticar",afinador:"praticar",quiz:"praticar"};

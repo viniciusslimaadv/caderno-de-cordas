@@ -1,6 +1,11 @@
 # Atualizações – 30/11/2026
 
-## Instalação no celular (nesta versão)
+## Roteiro das atividades (nesta versão)
+- Na aba Hoje, tocar no nome de uma atividade abre um painel com o que fazer: Aquecimento (cromático e aranha com tablatura), Teoria (exercícios pendentes do módulo atual), Músicas (suas cifras e um roteiro), Ponte para a guitarra (power chords, palm mute, pentatônica) e Prática livre (bases, ouvido, tirar música).
+- O painel tem o cronômetro da atividade, botões que abrem o metrônomo no andamento certo e passos para marcar como feitos no dia.
+- O botão ▶ continua só iniciando o cronômetro.
+
+## Instalação no celular
 - Botão **Instalar** na aba Hoje, que aparece quando o Chrome está pronto para instalar o app em tela cheia.
 - **Diagnóstico de instalação** em Hoje > Sincronização: verifica o navegador, o https, o manifesto, os ícones e o modo offline, e diz o que corrigir.
 - Modo offline mais resistente: se algum arquivo faltar no servidor, o resto continua funcionando (antes, um arquivo ausente impedia a instalação).

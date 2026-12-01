@@ -1,5 +1,5 @@
 // Modo offline do Caderno de Cordas. Ao publicar uma versão nova, mude o número abaixo.
-const CACHE = "cordas-v5";
+const CACHE = "cordas-v6";
 const APP = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
