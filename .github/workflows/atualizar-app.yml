@@ -1,0 +1,68 @@
+name: Atualizar app pelo Drive
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: atualizar-app
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Buscar os arquivos do app no Drive
+        env:
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          CHAVE: ${{ secrets.CHAVE }}
+        run: |
+          python3 - <<'PY'
+          import os, json, base64, re, sys, urllib.request, urllib.parse
+          url = os.environ.get("APPS_SCRIPT_URL", "").strip()
+          chave = os.environ.get("CHAVE", "").strip()
+          if not url or not chave:
+              sys.exit("Cadastre os segredos APPS_SCRIPT_URL e CHAVE em Settings > Secrets and variables > Actions.")
+          consulta = url + "?" + urllib.parse.urlencode({"acao": "app", "chave": chave})
+          with urllib.request.urlopen(consulta, timeout=90) as r:
+              dados = json.load(r)
+          if not dados.get("ok"):
+              sys.exit("A planilha recusou o pedido: " + str(dados.get("erro")) + ". Confira a chave e se a implantação está na versão nova.")
+          permitido = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
+          alterados = 0
+          for arq in dados.get("arquivos", []):
+              nome = arq["nome"]
+              if not permitido.match(nome):
+                  continue
+              novo = base64.b64decode(arq["base64"])
+              if os.path.exists(nome) and open(nome, "rb").read() == novo:
+                  continue
+              with open(nome, "wb") as f:
+                  f.write(novo)
+              alterados += 1
+              print("Atualizado:", nome)
+          print(alterados, "arquivo(s) alterado(s).")
+          PY
+
+      - name: Salvar e publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Nada novo no Drive."
+            exit 0
+          fi
+          git config user.name "Atualização automática"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Atualização automática do app ($(date -u +'%d/%m/%Y %H:%M') UTC)"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "O GitHub Pages vai publicar sozinho."
